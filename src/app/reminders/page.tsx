@@ -20,6 +20,16 @@ function formatDate(value: string | null) {
   return new Date(value).toLocaleString("ru-RU");
 }
 
+const WEEKDAY_OPTIONS = [
+  { value: 1, label: "пн" },
+  { value: 2, label: "вт" },
+  { value: 3, label: "ср" },
+  { value: 4, label: "чт" },
+  { value: 5, label: "пт" },
+  { value: 6, label: "сб" },
+  { value: 7, label: "вс" },
+] as const;
+
 export default function RemindersPage() {
   const { data, error, loading, authed, run, setError } = useWebAppResource<RemindersState>("/api/reminders");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -29,6 +39,7 @@ export default function RemindersPage() {
   const [time, setTime] = useState("09:00");
   const [recurrenceType, setRecurrenceType] = useState<"WEEKLY" | "MONTHLY">("WEEKLY");
   const [days, setDays] = useState<string>("");
+  const [selectedWeekdays, setSelectedWeekdays] = useState<number[]>([]);
   const [friendUserId, setFriendUserId] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -36,14 +47,28 @@ export default function RemindersPage() {
     await run<RemindersState>(`/api/reminders?page=${page}`);
   };
 
+  const toggleWeekday = (day: number) => {
+    setSelectedWeekdays((current) =>
+      current.includes(day) ? current.filter((item) => item !== day) : [...current, day].sort((a, b) => a - b),
+    );
+  };
+
   const submit = async () => {
     if (!text.trim()) return setError("Введите текст напоминания");
+    if (type === "RECURRING" && recurrenceType === "WEEKLY" && selectedWeekdays.length === 0) {
+      return setError("Выберите хотя бы один день недели");
+    }
     setSaving(true);
     try {
-      const recurrenceDays = days
-        .split(",")
-        .map((item) => Number(item.trim()))
-        .filter((item) => Number.isInteger(item) && item > 0);
+      const recurrenceDays =
+        type === "RECURRING"
+          ? recurrenceType === "WEEKLY"
+            ? selectedWeekdays
+            : days
+                .split(",")
+                .map((item) => Number(item.trim()))
+                .filter((item) => Number.isInteger(item) && item > 0)
+          : undefined;
       await run<RemindersState>("/api/reminders", {
         method: "POST",
         body: JSON.stringify({
@@ -54,13 +79,14 @@ export default function RemindersPage() {
           date: type === "ONCE" ? date : undefined,
           time,
           recurrenceType: type === "RECURRING" ? recurrenceType : undefined,
-          recurrenceDays: type === "RECURRING" ? recurrenceDays : undefined,
+          recurrenceDays,
           friendUserId: friendUserId || undefined,
         }),
       });
       setText("");
       setDate("");
       setDays("");
+      setSelectedWeekdays([]);
     } finally {
       setSaving(false);
     }
@@ -116,17 +142,51 @@ export default function RemindersPage() {
                     <FieldInput label="Дата" type="date" value={date} onChange={(event) => setDate(event.target.value)} className="[color-scheme:dark]" />
                   ) : (
                     <>
-                      <FieldSelect label="Повтор" value={recurrenceType} onChange={(event) => setRecurrenceType(event.target.value as "WEEKLY" | "MONTHLY")}>
+                      <FieldSelect
+                        label="Повтор"
+                        value={recurrenceType}
+                        onChange={(event) => setRecurrenceType(event.target.value as "WEEKLY" | "MONTHLY")}
+                      >
                         <option value="WEEKLY">Еженедельно</option>
                         <option value="MONTHLY">Ежемесячно</option>
                       </FieldSelect>
                       <div className="sm:col-span-2">
-                        <FieldInput
-                          label={recurrenceType === "WEEKLY" ? "Дни недели (1–7, через запятую)" : "Дни месяца (1–31, через запятую)"}
-                          value={days}
-                          onChange={(event) => setDays(event.target.value)}
-                          placeholder={recurrenceType === "WEEKLY" ? "1,3,5" : "1,15"}
-                        />
+                        {recurrenceType === "WEEKLY" ? (
+                          <div>
+                            <p className="mb-2 text-sm font-medium text-zinc-200">Дни недели</p>
+                            <div className="flex flex-wrap gap-2">
+                              {WEEKDAY_OPTIONS.map((day) => {
+                                const selected = selectedWeekdays.includes(day.value);
+                                return (
+                                  <button
+                                    key={day.value}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    aria-label={day.label}
+                                    onClick={() => toggleWeekday(day.value)}
+                                    className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm font-semibold transition-colors ${
+                                      selected
+                                        ? "border-yellow-400 bg-yellow-400 text-black"
+                                        : "border-zinc-700 bg-black text-zinc-200 hover:border-zinc-500"
+                                    }`}
+                                  >
+                                    {day.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <p className="mt-2 text-xs text-zinc-500">
+                              {selectedWeekdays.length > 0 ? "Жёлтый — выбрано, чёрный — не выбрано." : "Выберите один или несколько дней."}
+                            </p>
+                          </div>
+                        ) : (
+                          <FieldInput
+                            label="Дни месяца (1–31, через запятую)"
+                            value={days}
+                            onChange={(event) => setDays(event.target.value)}
+                            placeholder="1,15"
+                          />
+                        )}
                       </div>
                     </>
                   )}

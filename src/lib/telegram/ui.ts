@@ -91,11 +91,11 @@ export function editTypeKeyboard(reminderId: string) {
 }
 
 export function weekdaysKeyboard(selected: number[]) {
-  const labels = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  const labels = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
   const buttons = labels.map((label, index) => {
     const day = index + 1;
-    const mark = selected.includes(day) ? "✓ " : "";
-    return { text: `${mark}${label}`, callback_data: cb.toggleWeekday(day) };
+    const mark = selected.includes(day) ? "🟡" : "⚫";
+    return { text: `${mark} ${label}`, callback_data: cb.toggleWeekday(day) };
   });
 
   const rows: InlineButton[][] = [
