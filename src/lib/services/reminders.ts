@@ -249,8 +249,8 @@ export async function updateReminder(
 
   const updated = await db.query<ReminderRow>(
     `UPDATE reminders
-     SET text = $2, type = $3, recurrence_type = $4, scheduled_at = $5, local_time = $6, time_zone = $7, recurrence_days = $8, next_run_at = $9, updated_at = now()
-     WHERE id = $10 AND owner_id = $11
+     SET text = $1, type = $2, recurrence_type = $3, scheduled_at = $4, local_time = $5, time_zone = $6, recurrence_days = $7, next_run_at = $8, updated_at = now()
+     WHERE id = $9 AND owner_id = $10
      RETURNING id, owner_id, text, type, recurrence_type, scheduled_at, local_time, time_zone, recurrence_days, next_run_at, status, created_at, updated_at`,
     [
       fields.text,

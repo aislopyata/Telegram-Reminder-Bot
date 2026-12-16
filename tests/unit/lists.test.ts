@@ -177,7 +177,7 @@ describe("quarter-hour reminder picker", () => {
   it("only renders 00, 15, 30 and 45", () => {
     const values = minuteKeyboard(9)
       .inline_keyboard.flat()
-      .map((button) => button.callback_data)
+      .flatMap((button) => button.callback_data ? [button.callback_data] : [])
       .filter((data) => data.startsWith("time:m:"));
     expect(values).toEqual([
       cb.selectMinute(0),

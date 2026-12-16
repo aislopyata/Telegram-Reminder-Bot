@@ -9,7 +9,7 @@ import { monthCells } from "@/lib/telegram/render";
 import { scheduleCutoff, slotIsFuture } from "@/lib/time";
 
 function callbackValues(keyboard: ReturnType<typeof hourKeyboard>): string[] {
-  return keyboard.inline_keyboard.flat().map((button) => button.callback_data);
+  return keyboard.inline_keyboard.flat().flatMap((button) => button.callback_data ? [button.callback_data] : []);
 }
 
 describe("one-time reminder time cutoffs", () => {

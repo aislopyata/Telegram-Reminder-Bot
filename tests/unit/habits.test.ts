@@ -135,12 +135,12 @@ describe("habit callbacks", () => {
     ]).inline_keyboard.flat();
     expect(buttons[0].callback_data).toBe("h:t:42:1");
     expect(buttons[1].callback_data).toBe("h:t:43:0");
-    expect(parseCallback(buttons[0].callback_data)).toEqual({
+    expect(parseCallback(buttons[0].callback_data!)).toEqual({
       type: "habitToggle",
       id: "42",
       completed: true,
     });
-    expect(parseCallback(buttons[1].callback_data)).toEqual({
+    expect(parseCallback(buttons[1].callback_data!)).toEqual({
       type: "habitToggle",
       id: "43",
       completed: false,

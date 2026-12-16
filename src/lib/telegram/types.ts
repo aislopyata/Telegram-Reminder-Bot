@@ -34,7 +34,8 @@ export type TelegramUpdate = {
 
 export type InlineButton = {
   text: string;
-  callback_data: string;
+  callback_data?: string;
+  web_app?: { url: string };
 };
 
 export type InlineKeyboard = {

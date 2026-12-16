@@ -45,8 +45,8 @@ describe("telegram callbacks", () => {
       { text: "✅ Принять", callback_data: cb.friendAccept("42") },
       { text: "❌ Отклонить", callback_data: cb.friendReject("42") },
     ]);
-    expect(parseCallback(buttons[0].callback_data)).toEqual({ type: "friendAccept", id: "42" });
-    expect(parseCallback(buttons[1].callback_data)).toEqual({ type: "friendReject", id: "42" });
+    expect(parseCallback(buttons[0].callback_data!)).toEqual({ type: "friendAccept", id: "42" });
+    expect(parseCallback(buttons[1].callback_data!)).toEqual({ type: "friendReject", id: "42" });
   });
 });
 

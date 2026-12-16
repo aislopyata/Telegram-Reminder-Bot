@@ -377,6 +377,15 @@ export async function removeFriend(
            OR (l.owner_user_id = $2 AND s.shared_with_user_id = $1))`,
       [userId, friendUserId],
     );
+    // Finance trackers follow the same rule: access exists only between friends.
+    await client.query(
+      `DELETE FROM finance_tracker_shares s
+       USING finance_trackers t
+       WHERE s.tracker_id = t.id
+         AND ((t.owner_user_id = $1 AND s.shared_with_user_id = $2)
+           OR (t.owner_user_id = $2 AND s.shared_with_user_id = $1))`,
+      [userId, friendUserId],
+    );
 
     // Remove the former friend only from the *other* side of each shared
     // reminder: the owner must keep receiving their own reminder.

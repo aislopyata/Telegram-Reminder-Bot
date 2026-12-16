@@ -1,3 +1,4 @@
+import { getEnv } from "@/lib/env";
 import { cb } from "./callbacks";
 import type { InlineButton, InlineKeyboard } from "./types";
 import type { TodoItem, TodoList, TodoShare } from "@/lib/services/todoLists";
@@ -15,7 +16,7 @@ export function keyboard(rows: InlineButton[][]): InlineKeyboard {
 }
 
 export function menuKeyboard() {
-  return keyboard([
+  const rows: InlineButton[][] = [
     row(
       { text: "📋 Мои напоминания", callback_data: cb.reminders(1) },
       { text: "✅ Мои привычки", callback_data: cb.habitsMenu() },
@@ -28,7 +29,17 @@ export function menuKeyboard() {
       { text: "👥 Друзья", callback_data: cb.friendsMenu() },
       { text: "⚙️ Настройки", callback_data: cb.settings() },
     ),
-  ]);
+  ];
+  const baseUrl = getEnv().APP_BASE_URL?.replace(/\/+$/, "");
+  if (baseUrl) {
+    rows.push(
+      row(
+        { text: "🏠 Веб-меню", web_app: { url: baseUrl } },
+        { text: "💰 Финансы", web_app: { url: `${baseUrl}/finance` } },
+      ),
+    );
+  }
+  return keyboard(rows);
 }
 
 export function backToMenuKeyboard() {

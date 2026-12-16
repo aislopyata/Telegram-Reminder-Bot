@@ -36,7 +36,7 @@ function wishList(role: WishList["role"]): WishList {
 }
 
 function callbacks(keyboard: ReturnType<typeof todoListKeyboard>): string[] {
-  return keyboard.inline_keyboard.flat().map((button) => button.callback_data);
+  return keyboard.inline_keyboard.flat().flatMap((button) => button.callback_data ? [button.callback_data] : []);
 }
 
 describe("bulk list parsing", () => {
